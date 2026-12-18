@@ -63,7 +63,8 @@ abstract class GroupHook {
         var g=(ItemGroup)(Object)this;
         if(!Identifier.ofVanilla("tools_and_utilities").equals(Registries.ITEM_GROUP.getId(g)))return;
         var items=new java.util.ArrayList<Item>();
-        for(int i=0;i<Locks.locks.size();i++){items.add(Locks.locks.get(i));items.add(Locks.keys.get(i));}
+        for(int i=0;i<Locks.keys.size();i++){items.add(Locks.locks.get(i));items.add(Locks.keys.get(i));}
+        items.add(Locks.keypad);items.add(Locks.reader);items.add(Locks.card);
         items.add(Locks.master);
         items.add(Locks.pick);
         for(Item item:items)if(item!=null){

@@ -31,11 +31,11 @@ if classes.exists():shutil.rmtree(classes)
 classes.mkdir()
 run('javac','--release','21','-proc:none','-encoding','UTF-8','-cp','build/deps/*'+os.pathsep+'build/named.jar','-d',classes,*Path('src').rglob('*.java'))
 run('jar','cf',build/'dev.jar','-C',classes,'.','-C','resources','.')
-dest=build/'PrismLocks-1.0.0-fabric-1.21.11.jar'
+dest=build/'PrismLocks-1.1.0-fabric-1.21.11.jar'
 remap(build/'dev.jar',dest,'yarn','named','intermediary',build/'named.jar')
 with zipfile.ZipFile(dest) as jar:
     for name in jar.namelist():
         if name.endswith('.json'):json.loads(jar.read(name))
     for folder in ['assets/prism/items/','assets/prism/models/item/','data/prism/recipe/']:
-        assert len([n for n in jar.namelist() if n.startswith(folder) and n.endswith('.json')])==22
+        assert len([n for n in jar.namelist() if n.startswith(folder) and n.endswith('.json')])==25
 print(dest,hashlib.sha256(dest.read_bytes()).hexdigest())

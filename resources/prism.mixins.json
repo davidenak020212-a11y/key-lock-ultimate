@@ -1,1 +1,1 @@
-{"required":true,"package":"prism.hooks","compatibilityLevel":"JAVA_21","mixins":["RegisterHook","UseHook","DoorHook","DisplayHook","GroupHook"],"injectors":{"defaultRequire":1}}
+{"required":true,"package":"prism.hooks","compatibilityLevel":"JAVA_21","client":["MenuHook"],"mixins":["RegisterHook","UseHook","DoorHook","DisplayHook","GroupHook"],"injectors":{"defaultRequire":1}}

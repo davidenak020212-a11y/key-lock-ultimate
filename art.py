@@ -9,7 +9,7 @@ def save(file,obj):
     file.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')),encoding='utf8')
 colors='red orange yellow lime green cyan blue purple pink black'.split()
 ru='Красный Оранжевый Жёлтый Лаймовый Зелёный Бирюзовый Синий Фиолетовый Розовый Чёрный'.split()
-hexes='db303c ef7620 f3c526 90d432 169763 18c6ce 3062eb 9f46ed fa70b4 3d465c'.split()
+hexes='b63831 de6922 e7b535 81b62c 4d903d 238e96 405bab 873bb2 df789b 393844'.split()
 langs=[{},{}]
 def lang(k,r,e):
     for d,t in zip(langs,[r,e]):d[k]=t
@@ -18,14 +18,14 @@ def recipe(name,rows,keys):
 def material(name,color):
     rgb=ImageColor.getrgb('#'+color)
     palette=[rgb,tuple(int(i*.52) for i in rgb),tuple(int(i*.58+106) for i in rgb)]
-    palette+=[ImageColor.getrgb('#'+x) for x in '171727 946033 eab451 fff1a6 46303a 536379 a3bbcc e6f9ff 304053 4dfedf 19969f ffffff 84452e'.split()]
-    img=Image.new('RGB',(32,32))
+    palette+=[ImageColor.getrgb('#'+x) for x in '171727 946033 eab451 fff1a6 46303a 696574 bbbab8 f1f0eb 3a3743 4dfedf 19969f ffffff 84452e'.split()]
+    img=Image.new('RGB',(16,16))
     rng=random.Random(16)
     for i,c in enumerate(palette):
-        for x in range(8):
-            for y in range(8):
-                delta=[25,8,1,0,-6,-10,-15,-30][y]+rng.randint(-6,6)+(13 if x in (1,2) else 0)
-                img.putpixel((i%4*8+x,i//4*8+y),tuple(max(0,min(255,a+delta)) for a in c))
+        for x in range(4):
+            for y in range(4):
+                delta=[20,0,0,-22][y]+(8 if x==0 else -8 if x==3 else 0)
+                img.putpixel((i%4*4+x,i//4*4+y),tuple(max(0,min(255,a+delta)) for a in c))
     file=base/f'textures/item/{name}.png'
     file.parent.mkdir(parents=True,exist_ok=True)
     img.save(file)
@@ -63,13 +63,13 @@ for i,(c,r,h) in enumerate(zip(colors,ru,hexes)):
     # enamel case, raised brass edges and garniture
     box(-8,-9,-6,8,1,6,0)
     box(-7,-10,-6,7,-9,6,1)
-    box(-7,-11,-6,7,-10,6,4)
-    for y in [-10,0]:box(-8.2,y,-6.4,8.2,y+1,6.4,5)
+    box(-7,-11,-6,7,-10,6,8)
+    for y in [-10,0]:box(-8.2,y,-6.4,8.2,y+1,6.4,8)
     for x in [-8,7]:
         plate(x,-9,x+1,0,6,.28,1)
     plate(-7,-1,7,0,6,.14,2)
     for x in [-6.6,5.6]:
-        for y in [-8.35,-2.6]:plate(x,y,x+1,y+1,6,.42,6)
+        for y in [-8.35,-2.6]:plate(x,y,x+1,y+1,6,.42,9)
     plate(-3.5,-7.5,3.5,-1.5,6,.35,1)
     plate(-3,-7,3,-2,6.35,.35,5)
     plate(-2,-8,2,-7,6.35,.35,4)
@@ -119,14 +119,164 @@ recipe('lockpick',['  N',' N ','S  '],dict(N='iron_nugget',S='stick'))
 recipe('master_key',['GDG',' N ',' GE'],dict(G='gold_ingot',D='diamond',N='netherite_ingot',E='emerald'))
 lang('item.prism.master_key','Универсальный ключ','Master Key')
 lang('item.prism.lockpick','Отмычка','Lockpick')
+# Recessed redstone keypad and prismarine reader
+material('redstone','a63732')
+material('prismarine','389b91')
+for code in [True,False]:
+    name='code_lock' if code else 'card_lock'
+    parts=[]
+    scale=.38
+    box(-7,-9,-6,7,9,6,11)
+    box(-8,-8,-5.7,8,8,5.7,8)
+    for x in [-8,7]:plate(x,-8,x+1,8,5.7,.6,9)
+    for y in [-10,8]:box(-7,y,-6.3,7,y+2,6.3,9)
+    plate(-6,-8,6,8,6,.22,8)
+    plate(-5,3,5,7,6.22,.3,3)
+    plate(-4,4,4,6,6.52,.1,0 if code else 12)
+    if code:
+        for x in [-4,-1,2]:
+            for y in [-7,-4.5,-2,.5]:plate(x,y,x+2,y+1.6,6.22,.65,9 if x!=2 or y!=-7 else 0)
+    else:
+        plate(-5,-6,5,1,6.22,.48,11)
+        plate(-5,-1,5,0,6.7,.2,12)
+        plate(-4,-5,4,-3,6.7,.25,3)
+        plate(-4,-6,4,-5,6.7,.25,9)
+    model(name,'redstone' if code else 'prismarine',True)
+parts=[]
+scale=.58
+box(-11,-7,-.7,11,7,.7,9)
+plate(-10,-6,10,6,.7,.15,10)
+plate(-10,2,10,5,.85,.1,11)
+plate(-10,-6,10,-4,.85,.1,0)
+plate(-8,-3,-3,1,.85,.2,5)
+plate(-6,-3,-5,1,1.05,.05,4)
+for y in [-3,-1]:plate(0,y,8,y+1,.85,.15,8)
+model('keycard','prismarine')
+recipe('code_lock',['IRI','IBI','INI'],dict(I='iron_ingot',R='redstone',B='stone_button',N='iron_nugget'))
+recipe('card_lock',['ICI','IRI','INI'],dict(I='iron_ingot',C='copper_ingot',R='redstone',N='iron_nugget'))
+recipe('keycard',['PPP','GRC'],dict(P='paper',G='gold_nugget',R='redstone',C='copper_ingot'))
+for k,r,e in [('code_lock','Кодовый замок','Keypad Lock'),('card_lock','Карточный замок','Card Reader'),('keycard','Ключ-карта','Keycard')]:
+    lang('item.prism.'+k,r,e)
+
+# Standalone inventory sprites; hand and door views keep the cuboid mesh.
+lock_icon="""
+......####......
+....##WWWW##....
+....#WISSIW#....
+....#IS##SI#....
+....#IS..SI#....
+..###########...
+.#HHHHHHHHHHC#..
+.#HCCCCCCHCCS#..
+.#HCCCGGGGCCS#..
+.#HCCG####GCS#..
+.#CCCcG##GCCS#..
+.#CCCcG##GccS#..
+.#cCccGGGGccS#..
+..#ccccccccc#...
+...#########....
+................"""
+key_icon="""
+..........###...
+.........#HHH#..
+........#HCccH#.
+.......#HCc##c#.
+.......#HCc##c#.
+.......#ICcccc#.
+......#WI#ccc#..
+.....#WI#S###...
+....#WI#.#......
+...#WI#.........
+..#WIIS#........
+.#WI#IS#........
+.#IS####........
+.#IIS#..........
+..###...........
+................"""
+pick_icon="""
+................
+............##..
+...........#WI#.
+..........#WI##.
+.........#WI#...
+........#WI#....
+.......#WI#.....
+......#WI#......
+.....#WI#.......
+....#GG#........
+...#BbG#........
+..#BbB#.........
+.#BbB#..........
+.#bB#...........
+..##............
+................"""
+device="""
+....########....
+...#WWIIIIII#...
+..#WI######IS#..
+..#WI#HHHH#IS#..
+..#WI######IS#..
+..#WISSSSSSIS#..
+..#WIWWIWWIWS#..
+..#WIISISSIIS#..
+..#WIWWIWWIWS#..
+..#WIISISSIIS#..
+..#WIWWIWWICS#..
+..#WIISISSIcS#..
+..#SSSSSSSSSS#..
+...##########...
+................
+................"""
+card_icon="""
+................
+................
+................
+.##############.
+#WWWWWWWWWWWWWW#
+#SSSSSSSSSSSSSS#
+#SSSSSSSSSSSSSS#
+#WWWWWWWWWWWWWI#
+#WGGGWIISSSSSWI#
+#WGBGWIIIIIIIII#
+#IIIIIIIIIIIIII#
+#HHHHHHHHHHHHHC#
+.##############.
+................
+................
+................"""
+def icon(name,pattern,h):
+    rgb=ImageColor.getrgb('#'+h)
+    pal={k:ImageColor.getrgb('#'+v) for k,v in zip('#WISGBb','29242c f7f6ec b9b9b8 686776 fbc74c b27747 754632'.split())}
+    pal.update(C=rgb,c=tuple(int(x*.60) for x in rgb),H=tuple(int(x*.55+112) for x in rgb))
+    if name=='master_key':pal.update(W=(255,255,170),I=(251,196,44),S=(160,85,22))
+    img=Image.new('RGBA',(16,16))
+    for y,row in enumerate(pattern.strip().splitlines()):
+        assert len(row)==16,row
+        for x,k in enumerate(row):
+            if k!='.':img.putpixel((x,y),pal[k]+(255,))
+    img.save(base/f'textures/item/{name}_icon.png')
+    save(base/f'models/icon/{name}.json',dict(parent='minecraft:item/generated',textures=dict(layer0='prism:item/'+name+'_icon')))
+    save(base/f'items/{name}.json',dict(model={'type':'minecraft:select','property':'minecraft:display_context','cases':[dict(when='gui',model=dict(type='minecraft:model',model='prism:icon/'+name))],'fallback':dict(type='minecraft:model',model='prism:item/'+name)}))
+for c,h in zip(colors,hexes):
+    icon(c+'_lock',lock_icon,h)
+    icon(c+'_key',key_icon,h)
+icon('master_key',key_icon.replace('..........###...','........G.G.G...').replace('.........#HHH#..','........#GGGGG#.'),'39cbb2')
+icon('lockpick',pick_icon,'737373')
+icon('code_lock',device,'d02a23')
+reader=device.strip().splitlines()
+reader[6:12]=['..#WI######IS#..','..#WIHHHHHHIS#..','..#WICCCCCCIS#..','..#WI######IS#..','..#WISSSSSSIS#..','..#IIIIIIIIIS#..']
+icon('card_lock','\n'.join(reader),'24ad9c')
+icon('keycard',card_icon,'24ad9c')
+
 for k,r,e in [
- ('pins','Отмычка • 5 штифтов','Lockpick • 5 pins'),
+ ('set','Задай код','Set a PIN'),('enter','Введи код','Enter PIN'),('wrong','Неверный код','Wrong PIN'),
+ ('tension','Вскрытие замка','Lockpicking'),
+ ('begin','Зажми ЛКМ или пробел','Hold LMB or Space'),
+ ('follow','Держи бегунок в зоне','Stay inside the zone'),
+ ('denied','Нужна привязанная ключ-карта','Use the paired keycard'),
+ ('need_card','Возьми ключ-карту во вторую руку','Hold a keycard in your off hand'),
  ('closed','Заперто • %s','Locked • %s'),
  ('power','Отключи сигнал редстоуна','Disconnect redstone first'),
- ('hint','Выбери высоту в каждом столбце','Choose a height in each column'),
- ('try','Проверить высоту','Test this height'),
- ('up','↑ Выше','↑ Higher'),('down','↓ Ниже','↓ Lower'),('ok','✓ Готово','✓ Set'),
- ('lives','Осталось ошибок до поломки','Mistakes until breakage'),
  ('broken','Отмычка сломалась','Lockpick broke')]:lang('prism.'+k,r,e)
 for k,d in zip(['ru_ru','en_us'],langs):save(base/f'lang/{k}.json',d)
 for file in (root/'data/prism/recipe').glob('*.json'):
