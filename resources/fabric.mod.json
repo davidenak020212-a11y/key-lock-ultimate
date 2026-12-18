@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"prism","version":"1.0.0","name":"Prism Locks","description":"Ten matching locks and keys, a master key and a pin puzzle.","environment":"*","mixins":["prism.mixins.json"],"depends":{"fabricloader":">=0.18.4","minecraft":"1.21.11","java":">=21"}}
